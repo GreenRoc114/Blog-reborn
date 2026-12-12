@@ -2,7 +2,9 @@ import { OGImageRoute } from 'astro-og-canvas';
 import { getCollection } from 'astro:content';
 import type { APIRoute, GetStaticPathsResult } from 'astro';
 
-const entries = await getCollection('posts');
+const entries = await getCollection('posts', ({ data }) =>
+  !import.meta.env.PROD || data.draft !== true
+);
 
 const pages = Object.fromEntries(
   entries.map(({ slug, data }) => [slug, data])

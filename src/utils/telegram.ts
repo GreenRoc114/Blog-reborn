@@ -54,9 +54,9 @@ function getPost($: CheerioAPI, item: Cheerio<any> | undefined, channel: string)
   };
 }
 
-export async function fetchTelegramChannel(channel: string): Promise<TelegramPost[]> {
+export async function fetchTelegramChannel(channel: string, timeout = 8000): Promise<TelegramPost[]> {
   // 命中缓存直接返回，不用再爬 Telegram
-  const cached = cache.get(channel);
+  const cached = cache.get(channel, { noDeleteOnStaleGet: true });
   if (cached) {
     return cached;
   }
@@ -67,8 +67,8 @@ export async function fetchTelegramChannel(channel: string): Promise<TelegramPos
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       },
-      retry: 3,
-      timeout: 8000, // 最多等 8 秒，超时就放弃，不卡死页面
+      retry: 0,
+      timeout,
     });
 
     const $ = cheerio.load(html, {}, false);
@@ -81,6 +81,6 @@ export async function fetchTelegramChannel(channel: string): Promise<TelegramPos
     return posts;
   } catch (err) {
     console.error("Failed to fetch telegram channel", err);
-    return [];
+    return cache.peek(channel, { allowStale: true }) ?? [];
   }
 }

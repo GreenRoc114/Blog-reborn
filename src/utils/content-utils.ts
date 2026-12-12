@@ -28,17 +28,9 @@ export async function getSortedPosts(): Promise<SortedPost[]> {
       return import.meta.env.PROD ? data.draft !== true : true
     })) as unknown as SortedPost[]
 
+    // 置顶仅影响首页，归档、RSS 和文章导航共用发布时间顺序。
     const sorted = allBlogPosts.sort(
-      (a: { data: BlogPostData }, b: { data: BlogPostData }) => {
-        const pinnedA = a.data.pinned ? 1 : 0
-        const pinnedB = b.data.pinned ? 1 : 0
-        if (pinnedA !== pinnedB) {
-          return pinnedB - pinnedA
-        }
-        const dateA = new Date(a.data.published)
-        const dateB = new Date(b.data.published)
-        return dateA > dateB ? -1 : 1
-      },
+      (a, b) => b.data.published.getTime() - a.data.published.getTime(),
     )
 
     for (let i = 1; i < sorted.length; i++) {

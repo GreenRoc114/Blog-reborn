@@ -9,9 +9,12 @@ const posts = await getSortedPosts()
 const total = posts.length
 const yearNow = new Date().getFullYear()
 const thisYear = posts.filter(p => p.data.published.getFullYear() === yearNow).length
-const latest = posts[0]
+const latest = posts.reduce<Date | undefined>((current, { data }) => {
+  const date = data.updated && data.updated > data.published ? data.updated : data.published
+  return !current || date > current ? date : current
+}, undefined)
 const latestLabel = latest
-  ? `${latest.data.published.getFullYear()}-${String(latest.data.published.getMonth() + 1).padStart(2, '0')}-${String(latest.data.published.getDate()).padStart(2, '0')}`
+  ? `${latest.getFullYear()}-${String(latest.getMonth() + 1).padStart(2, '0')}-${String(latest.getDate()).padStart(2, '0')}`
   : '—'
 ---
 

@@ -48,10 +48,12 @@ Astro.response.headers.set(
   'public, s-maxage=60, stale-while-revalidate=600',
 )
 
-const allBlogPosts = await getSortedPosts()
+const [allBlogPosts, memos] = await Promise.all([
+  getSortedPosts(),
+  fetchTelegramChannel('greenroc114life', 1500),
+])
 const typedPosts = allBlogPosts.map(p => ({ ...p, _type: 'post' as const }))
 
-const memos = await fetchTelegramChannel('greenroc114life')
 const typedMemos = (memos || []).map(m => ({ ...m, _type: 'memo' as const }))
 
 // 合并后按时间降序，置顶文章放最前面
