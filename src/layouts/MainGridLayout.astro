@@ -4,14 +4,10 @@ import Navbar from '@components/Navbar.astro'
 import BackToTop from '@components/control/BackToTop.astro'
 import SideBar from '@components/widget/SideBar.astro'
 import Profile from '@components/widget/Profile.astro'
-import BannerSticker from '@components/BannerSticker.astro'
 import Layout from './Layout.astro'
-import { Icon } from 'astro-icon/components'
 import { siteConfig } from '../config'
 import type { MarkdownHeading } from 'astro'
 import TOC from "../components/widget/TOC.astro";
-import ImageWrapper from "../components/misc/ImageWrapper.astro";
-import {BANNER_HEIGHT, BANNER_HEIGHT_EXTEND, MAIN_PANEL_OVERLAPS_BANNER_HEIGHT} from "../constants/constants";
 import { url, pathsEqual } from '../utils/url-utils'
 
 interface Props {
@@ -26,11 +22,7 @@ interface Props {
 }
 
 const { title, banner, description, lang, setOGTypeArticle, headings = [], isHomePage = pathsEqual(Astro.url.pathname, url('/')), loadKatex = false } = Astro.props
-const hasBannerCredit =
-  siteConfig.banner.enable && siteConfig.banner.credit.enable
-const hasBannerLink = !!siteConfig.banner.credit.url
-
-const mainPanelTop = siteConfig.banner.enable ? `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)` : "5.5rem"
+const mainPanelTop = "5.5rem"
 ---
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} isHomePage={isHomePage} loadKatex={loadKatex}>
@@ -43,51 +35,6 @@ const mainPanelTop = siteConfig.banner.enable ? `calc(${BANNER_HEIGHT}vh - ${MAI
     </div>
 </div>
 
-<!-- Banner：贴纸 logo（CodePen Sticker 效果，无打字机） -->
-{siteConfig.banner.enable && <div id="banner-wrapper" class="absolute z-10 w-full transition duration-700 overflow-hidden flex items-center justify-center bg-[var(--page-bg)]" style={`top: -${BANNER_HEIGHT_EXTEND}vh`}>
-    <div id="banner" class="w-full h-full bg-[var(--page-bg)] transition duration-700 opacity-0 scale-105 relative">
-        <div
-          id="banner-sticker-root"
-          class:list={['w-full h-full absolute inset-0', isHomePage ? '' : 'hidden']}
-        >
-          <BannerSticker />
-        </div>
-    </div>
-</div>}
-
-<script is:inline>
-(function () {
-  function syncBannerSticker() {
-    var root = document.getElementById('banner-sticker-root');
-    if (!root) return;
-    var home = document.body.classList.contains('is-home');
-    if (home) {
-      root.classList.remove('hidden');
-    } else {
-      root.classList.add('hidden');
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncBannerSticker);
-  } else {
-    syncBannerSticker();
-  }
-
-  function reg() {
-    if (window._bannerStickerVisDone) return;
-    window._bannerStickerVisDone = true;
-    window.swup.hooks.on('page:view', syncBannerSticker);
-    window.swup.hooks.on('visit:start', function (visit) {
-      // 与 Layout 同步 is-home 时机接近，再刷一次显示
-      setTimeout(syncBannerSticker, 0);
-    });
-  }
-  if (window.swup) reg();
-  else document.addEventListener('swup:enable', reg);
-})();
-</script>
-
 <!-- Main content -->
 <div class="absolute w-full z-30 pointer-events-none" style=`top: ${mainPanelTop}`>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
@@ -95,18 +42,7 @@ const mainPanelTop = siteConfig.banner.enable ? `calc(${BANNER_HEIGHT}vh - ${MAI
         <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
     mx-auto gap-4 px-0 md:px-4"
         >
-            <!-- Banner image credit -->
-            {hasBannerCredit && <a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener" aria-label="Visit image source"
-                                   class:list={["group onload-animation transition-all absolute flex justify-center items-center rounded-full " +
-                                   "px-3 right-4 -top-[3.25rem] bg-black/60 hover:bg-black/70 h-9", {"hover:pr-9 active:bg-black/80": hasBannerLink}]}
-            >
-                <Icon class="text-white/75 text-[1.25rem] mr-1" name="material-symbols:copyright-outline-rounded" ></Icon>
-                <div class="text-white/75 text-xs">{siteConfig.banner.credit.text}</div>
-                <Icon class:list={["transition absolute text-[oklch(0.75_0.14_var(--hue))] right-4 text-[0.75rem] opacity-0",
-                    {"group-hover:opacity-100": hasBannerLink}]}
-                      name="fa6-solid:arrow-up-right-from-square">
-                </Icon>
-            </a>}
+
 
 
             <div class="mb-4 row-start-1 row-end-2 col-span-2 lg:hidden onload-animation">

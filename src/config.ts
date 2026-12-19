@@ -15,7 +15,7 @@ export const siteConfig: SiteConfig = {
     fixed: false,     // Hide the theme color picker for visitors
   },
   banner: {
-    enable: true,
+    enable: false,
     src: 'assets/images/banner/iShot_2025-01-03_15.42.49-1536x860.webp',   // Relative to the /src directory. Relative to the /public directory if it starts with '/'
     position: 'center',      // Equivalent to object-position, only supports 'top', 'center', 'bottom'. 'center' by default
     credit: {
@@ -75,7 +75,7 @@ export const profileConfig: ProfileConfig = {
   avatar: '/favicon/avatar.jpg',
   name: 'GreenRoc',
   bio: '生命不息，折腾不止。',
-  nowPlaying: '本周在折腾：kimi-k3 + kimi-code',
+  nowPlaying: '本周在折腾：索尼slog3暴力调色',
   links: [
     {
       name: "GitHub",
